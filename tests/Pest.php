@@ -5,6 +5,9 @@ namespace {
     use CoyoteCert\Storage\StoredCertificate;
     use Tests\TestCase;
 
+    // Only the classes the tests mock. Stripping readonly from PHPUnit's own classes breaks
+    // PHPUnit 13, whose readonly parent classes load before this file runs.
+    \DG\BypassFinals::allowPaths([dirname(__DIR__) . '/src/*', '*/vendor/blendbyte/coyotecert/*']);
     \DG\BypassFinals::enable();
 
     pest()->extend(TestCase::class)->in('Unit', 'Feature');
