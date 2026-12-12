@@ -79,14 +79,15 @@ return [
     | The cryptographic key algorithm used when generating certificate keys.
     |
     | Supported values:
-    |   EC_P256  — ECDSA P-256 (recommended; smaller, faster, widely supported)
-    |   EC_P384  — ECDSA P-384 (higher security margin, slightly larger)
-    |   RSA_2048 — RSA 2048-bit (broadest compatibility)
-    |   RSA_4096 — RSA 4096-bit (maximum RSA security, slowest)
+    |   EC_P384  — ECDSA P-384 (recommended; CNSA 1.0 strength)
+    |   EC_P256  — ECDSA P-256 (smaller, but browsers are moving away from it)
+    |   RSA_3072 — RSA 3072-bit (the recommended RSA size)
+    |   RSA_4096 — RSA 4096-bit (larger and slower than 3072)
+    |   RSA_2048 — RSA 2048-bit (below CNSA 1.0 strength)
     |
     */
 
-    'key_type' => env('COYOTECERT_KEY_TYPE', 'EC_P256'),
+    'key_type' => env('COYOTECERT_KEY_TYPE', 'EC_P384'),
 
     /*
     |--------------------------------------------------------------------------

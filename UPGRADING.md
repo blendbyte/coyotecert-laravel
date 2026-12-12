@@ -1,5 +1,14 @@
 # Upgrading
 
+## From 2.0 to 2.1
+
+2.1 requires [CoyoteCert 2.1](https://github.com/blendbyte/coyotecert/blob/main/UPGRADING.md), which prepares for March 15, 2027, when Chrome, Edge, Firefox and Apple stop trusting certificate chains with an ECDSA P-256 CA key.
+
+- **`key_type` defaults to `EC_P384`** instead of `EC_P256`. Certificates are stored by key type, so the next `cert:renew` finds no P-384 certificate, issues one under a new storage key and stops renewing the P-256 one. Update anything that reads the certificate by key type (a web server pointed at `*.EC_P256.*` files with filesystem storage, for example), or set `COYOTECERT_KEY_TYPE=EC_P256` to keep P-256.
+- **A published config keeps P-256.** Its `key_type` line still falls back to `'EC_P256'`. Change it to `'key_type' => env('COYOTECERT_KEY_TYPE', 'EC_P384'),` to get the new default.
+- **New key type `RSA_3072`**, the RSA size Let's Encrypt recommends.
+- **Certificates on a P-256 CA chain are renewed.** `cert:renew`, the scheduler and `IssueCertificateJob` replace a certificate when a CA certificate in its chain has a P-256 key and the certificate is still valid on March 15, 2027 (once it is 7 days old). `cert:list` and `cert:status` warn about these certificates.
+
 ## From 1.x to 2.0
 
 2.0 moves to [CoyoteCert 2.x](https://github.com/blendbyte/coyotecert/blob/main/UPGRADING.md). Most applications only need to check their `.env` and published config.

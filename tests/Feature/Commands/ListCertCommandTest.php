@@ -100,3 +100,15 @@ it('warns and returns success when no identities are configured', function (): v
         ->assertExitCode(Command::SUCCESS)
         ->expectsOutputToContain('No identities configured');
 });
+
+it('warns when browsers stop trusting the chain before the certificate expires', function (string $curve, bool $warns): void {
+    listManager([['example.com']], ['example.com' => fakeCertificate(expiresAt: '+120 days', caBundle: caCertificate($curve))]);
+
+    $command = $this->artisan('cert:list')->assertExitCode(Command::SUCCESS);
+    $warns
+        ? $command->expectsOutputToContain('a CA in the chain has a P-256 key')
+        : $command->doesntExpectOutputToContain('P-256');
+})->with([
+    'P-256 CA' => ['prime256v1', true],
+    'P-384 CA' => ['secp384r1', false],
+]);

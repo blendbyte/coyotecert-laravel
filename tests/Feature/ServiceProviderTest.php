@@ -33,7 +33,7 @@ it('merges the coyotecert config into the application config', function (): void
         ->not->toHaveKey('providers.buypass');
     expect(config('coyotecert.challenge'))->toBe('http-01');
     expect(config('coyotecert.storage'))->toBe('database');
-    expect(config('coyotecert.key_type'))->toBe('EC_P256');
+    expect(config('coyotecert.key_type'))->toBe('EC_P384');
     expect(config('coyotecert.renewal_days'))->toBeNull();
 });
 

@@ -31,7 +31,7 @@ $cert = CoyoteCert::with(new LetsEncrypt())
     ->logger(Log::channel('certs'))
     ->identifiers('example.com')
     ->challenge(new MyCustomHttp01Handler('/var/www/.well-known/acme-challenge'))
-    ->keyType(KeyType::EC_P256)
+    ->keyType(KeyType::EC_P384)
     ->onIssued(fn ($cert) => /* reload nginx, notify Slack, update secrets... */)
     ->issueOrRenew();
 ```
@@ -102,8 +102,8 @@ return [
     'storage' => env('COYOTECERT_STORAGE', 'database'),
 
     // Certificate key algorithm.
-    // EC_P256 | EC_P384 | RSA_2048 | RSA_4096
-    'key_type' => env('COYOTECERT_KEY_TYPE', 'EC_P256'),
+    // EC_P384 | EC_P256 | RSA_3072 | RSA_4096 | RSA_2048
+    'key_type' => env('COYOTECERT_KEY_TYPE', 'EC_P384'),
 
     // Empty (recommended): renew when the CA's ARI window opens, or once a
     // third of the lifetime remains. A number of days also renews whenever
@@ -281,13 +281,15 @@ php artisan cert:status example.com
 +----------------+------------------------------+
 | Identity       | example.com                  |
 | Identifiers    | example.com                  |
-| Key Type       | EC_P256                       |
+| Key Type       | EC_P384                      |
 | Issued At      | 2025-04-19 14:22:05          |
 | Expires At     | 2025-07-18 14:22:05          |
 | Days Remaining | 89                           |
 | Expired        | No                           |
 +----------------+------------------------------+
 ```
+
+Both `cert:list` and `cert:status` print a warning below the table for a certificate whose chain includes a CA with an ECDSA P-256 key and that is still valid on March 15, 2027, when Chrome, Edge, Firefox and Apple stop trusting such chains. `cert:renew` replaces these certificates on its own.
 
 ### cert:revoke
 

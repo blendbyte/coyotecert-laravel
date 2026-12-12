@@ -54,3 +54,13 @@ it('returns failure when the stored certificate cannot be read', function (): vo
         ->assertExitCode(Command::FAILURE)
         ->expectsOutputToContain('Failed to read the certificate for [example.com]: bad json');
 });
+
+it('warns when browsers stop trusting the chain before the certificate expires', function (): void {
+    statusStorage()->shouldReceive('getCertificate')
+        ->with('example.com', KeyType::EC_P256)
+        ->andReturn(fakeCertificate(expiresAt: '+120 days', caBundle: caCertificate('prime256v1')));
+
+    $this->artisan('cert:status', ['identity' => 'example.com'])
+        ->assertExitCode(Command::SUCCESS)
+        ->expectsOutputToContain('a CA in the chain has a P-256 key');
+});
